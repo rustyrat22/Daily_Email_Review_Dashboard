@@ -10,6 +10,7 @@ Point it at your data with the DATA_DIR env var (default /data in Docker).
 import html
 import os
 import re
+from email.utils import parsedate_to_datetime
 from pathlib import Path
 
 import pandas as pd
@@ -97,6 +98,30 @@ def _selected_rows(event):
     return list(rows or [])
 
 
+def _date_of_email(jobs_df):
+    """Dates from the jobs' Date of Email column, keeping the stated timezone.
+
+    RFC 822 email dates carry their own offset; converting to UTC first could
+    move a late-evening email into the next day and disagree with the column.
+    """
+    if jobs_df is None or "date_of_email" not in jobs_df.columns:
+        index = jobs_df.index if jobs_df is not None else None
+        return pd.Series(dtype="object", index=index)
+
+    def one(value):
+        if pd.isna(value):
+            return pd.NaT
+        try:
+            return parsedate_to_datetime(str(value)).date()
+        except (TypeError, ValueError):
+            try:
+                return pd.to_datetime(value).date()
+            except (TypeError, ValueError):
+                return pd.NaT
+
+    return jobs_df["date_of_email"].map(one)
+
+
 _URL_RE = re.compile(r"https?://[^\s<>\"']+")
 _SEPARATOR_RE = re.compile(r"^[=\-_*]{3,}\s*$")
 
@@ -140,6 +165,11 @@ def _email_label(row):
 def _nav_email(delta: int):
     """Move Email detail selection; runs as an on_click callback before rerun."""
     st.session_state["detail_idx"] = st.session_state.get("detail_idx", 0) + delta
+
+
+def _close_tests():
+    """Return to the dashboard; runs as an on_click callback before rerun."""
+    st.session_state["show_tests"] = False
 
 
 def _labels_top(fdf):
@@ -543,9 +573,13 @@ def render_development_dashboard():
             ]
         )
     df["date"] = pd.to_datetime(df["date"], errors="coerce", utc=True)
-    valid_dates = df["date"].dropna()
 
-    # --- Sidebar filters (Development: Site + Search Jobs) ---
+    # Messages are the job rows, so the date range follows their Date of Email
+    # column — not the root email-dump rows used for Email detail / Overview.
+    jobs_df["_date_of_email"] = _date_of_email(jobs_df)
+    date_of_email_label = data_checks.MESSAGE_FIELD_MAP["date_of_email"]
+
+    # --- Sidebar filters (Development: Site + Search Jobs + Date of Email) ---
     st.sidebar.header("Filters")
     sites = (
         sorted(jobs_df["site"].dropna().astype(str).unique().tolist())
@@ -561,13 +595,19 @@ def render_development_dashboard():
     job_search = st.sidebar.text_input(
         "Search Jobs", placeholder="job title / company / subject"
     )
-    if valid_dates.empty:
+    job_dates = jobs_df["_date_of_email"].dropna()
+    if job_dates.empty:
         start = end = None
-        st.sidebar.warning("No valid dates in the data.")
+        st.sidebar.warning(f"No valid {date_of_email_label} values in the job emails.")
     else:
-        min_date, max_date = valid_dates.min().date(), valid_dates.max().date()
-        start = st.sidebar.date_input("From", min_date, min_value=min_date, max_value=max_date)
-        end = st.sidebar.date_input("To", max_date, min_value=min_date, max_value=max_date)
+        min_date, max_date = job_dates.min(), job_dates.max()
+        from_help = f"Filter Messages by {date_of_email_label}."
+        start = st.sidebar.date_input(
+            "From", min_date, min_value=min_date, max_value=max_date, help=from_help
+        )
+        end = st.sidebar.date_input(
+            "To", max_date, min_value=min_date, max_value=max_date, help=from_help
+        )
 
     important_only = st.sidebar.checkbox(
         "Important only", value=False, help="Show emails labeled IMPORTANT."
@@ -579,6 +619,8 @@ def render_development_dashboard():
     if not jobs_df.empty:
         if sel_sites:
             job_mask &= jobs_df["site"].isin(sel_sites)
+        if start and end:
+            job_mask &= jobs_df["_date_of_email"].between(start, end)
         if job_search:
             q = job_search.lower()
             job_mask &= (
@@ -656,6 +698,12 @@ def main():
 
     if st.session_state["show_tests"]:
         st.subheader("Tests / Failures")
+        st.button(
+            f"← Back to {mode}",
+            key="back_to_dashboard",
+            help=f"Return to the {mode} dashboard.",
+            on_click=_close_tests,
+        )
         with st.spinner("Running data checks..."):
             jobs_df, _ = load_job_listings(SITE_EMAILS_DIR, NEW_EMAIL_SOURCE_DIR)
             results = data_checks.run_all_checks(
