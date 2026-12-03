@@ -129,9 +129,11 @@ Tests/Failures with their Site. The Development sidebar filters are **Site**
 (multi-select of the site folders), **Search Jobs** (matches job title,
 company, or subject email), and **From** / **To** (a date range applied to the
 Messages table's **Date of Email** column, using each email's stated timezone).
-Use **Refresh jobs** after adding files. The email dumps are used only for
-Email detail / Overview. Production mode is unchanged and keeps its original
-Label / Search filters and Messages table.
+A **Latest job email date** label above the filters shows the most recent
+**Date of Email** across all loaded job emails and how far it is from today's
+system date (today, before, or after). Use **Refresh jobs** after adding files.
+The email dumps are used only for Email detail / Overview. Production mode is
+unchanged and keeps its original Label / Search filters and Messages table.
 
 ## Tests / Failures
 
