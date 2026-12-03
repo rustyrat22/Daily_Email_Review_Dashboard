@@ -219,6 +219,17 @@ next/prev within bounds.
 
 ## Recent work / changelog
 
+- Tests/Failures now has a **← Back to Production** / **← Back to Development**
+  button at the top of the report. Its label follows the selected Mode, and
+  clicking it closes the report and returns straight to that dashboard instead
+  of requiring a second click on the sidebar Tests/Failures toggle. Implemented
+  with an `_close_tests()` on_click callback (sets `show_tests` False before the
+  script body), so the dashboard renders on the same rerun.
+- Development **From** / **To** sidebar filters now use the Messages table's
+  **Date of Email** column (parsed with each email's own timezone offset) for
+  both the date bounds and the job-row filtering. Previously they took their
+  bounds from the root email dumps and never filtered Messages. Production is
+  untouched; the same range is still applied to Email detail / Overview.
 - (current, branch `separate_sites`) Added/expanded `app/parse_job_emails.py`
   for extracting job details from Indeed, ZipRecruiter, David Careers, and
   Glassdoor emails. In the Development view the **Messages** table is populated

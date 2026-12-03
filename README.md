@@ -126,10 +126,12 @@ live in different folders. Columns are **Date of Email, Company, Job Title,
 Salary, URL, Subject of Email**. Records where **Company, Job Title, and
 Salary are all `Unknown` are hidden** from Messages; they are still listed in
 Tests/Failures with their Site. The Development sidebar filters are **Site**
-(multi-select of the site folders) and **Search Jobs** (matches job title,
-company, or subject email). Use **Refresh jobs** after adding files. The email
-dumps are used only for Email detail / Overview. Production mode is unchanged
-and keeps its original Label / Search filters and Messages table.
+(multi-select of the site folders), **Search Jobs** (matches job title,
+company, or subject email), and **From** / **To** (a date range applied to the
+Messages table's **Date of Email** column, using each email's stated timezone).
+Use **Refresh jobs** after adding files. The email dumps are used only for
+Email detail / Overview. Production mode is unchanged and keeps its original
+Label / Search filters and Messages table.
 
 ## Tests / Failures
 
@@ -142,9 +144,11 @@ email parsing / required job fields, the six-column Messages table, and an
 **All-unknown job fields** check that lists every job hidden from Messages
 because Job Title, Company, and Salary are all `Unknown`, together with the
 **Site** it came from and the email subject. While the panel is selected,
-the rest of the dashboard is hidden; click the button again to return to it.
-Reopen the panel after **Refresh data** / **Refresh jobs** to verify a new
-batch of files.
+the rest of the dashboard is hidden. Use the **← Back to Production** or
+**← Back to Development** button at the top of the report (matching the selected
+Mode) to return to that dashboard; clicking the sidebar button again also
+closes it. Reopen the panel after **Refresh data** / **Refresh jobs** to verify
+a new batch of files.
 
 The same checks can be run outside Streamlit:
 
@@ -188,8 +192,11 @@ Only files directly inside `data/` are used; subdirectories (such as
 ## What the app shows
 
 - Sidebar **Mode** switch (Production / Development), plus a **Tests/Failures**
-  button that shows the check report and hides everything else until clicked
-  again. Production is the original dashboard (Sender / Label / Search
+  button that shows the check report and hides everything else. While the
+  report is open, a **← Back to Production** / **← Back to Development** button
+  (matching the selected Mode) returns to that dashboard without re-toggling
+  the sidebar button. Production is the original dashboard (Sender / Label /
+  Search
   filters). Development filters by **Site** and **Search Jobs**, and adds an
   **Overview** button next to Refresh data that switches between the two views:
   messages/email detail (default) or the Overview metrics and charts. Only one
