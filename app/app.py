@@ -122,6 +122,28 @@ def _date_of_email(jobs_df):
     return jobs_df["date_of_email"].map(one)
 
 
+def _latest_job_date_caption(jobs_df):
+    """Describe the latest job-email date relative to the system date."""
+    dates = _date_of_email(jobs_df).dropna()
+    if dates.empty:
+        return "Latest job email date: unavailable"
+
+    latest = max(dates)
+    today = pd.Timestamp.now().date()
+    days = (today - latest).days
+    if days == 0:
+        relation = "today"
+    elif days > 0:
+        relation = f"{days} day{'s' if days != 1 else ''} before today"
+    else:
+        days = -days
+        relation = f"{days} day{'s' if days != 1 else ''} after today"
+    return (
+        f"Latest job email date: **{latest:%Y-%m-%d}** "
+        f"({relation}; system date {today:%Y-%m-%d})"
+    )
+
+
 _URL_RE = re.compile(r"https?://[^\s<>\"']+")
 _SEPARATOR_RE = re.compile(r"^[=\-_*]{3,}\s*$")
 
@@ -578,6 +600,7 @@ def render_development_dashboard():
     # column — not the root email-dump rows used for Email detail / Overview.
     jobs_df["_date_of_email"] = _date_of_email(jobs_df)
     date_of_email_label = data_checks.MESSAGE_FIELD_MAP["date_of_email"]
+    st.caption(_latest_job_date_caption(jobs_df))
 
     # --- Sidebar filters (Development: Site + Search Jobs + Date of Email) ---
     st.sidebar.header("Filters")

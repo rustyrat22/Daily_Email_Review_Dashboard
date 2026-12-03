@@ -219,6 +219,11 @@ next/prev within bounds.
 
 ## Recent work / changelog
 
+- Added a **Latest job email date** caption at the top of the Development view.
+  `_latest_job_date_caption()` uses `_date_of_email()` to find the most recent
+  Date of Email across all loaded job emails (before Site/Search/date filtering)
+  and reports it with the system date and whether it is today, N days before,
+  or N days after. Shows "unavailable" when no valid job dates exist.
 - Tests/Failures now has a **← Back to Production** / **← Back to Development**
   button at the top of the report. Its label follows the selected Mode, and
   clicking it closes the report and returns straight to that dashboard instead
