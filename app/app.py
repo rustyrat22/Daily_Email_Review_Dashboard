@@ -73,6 +73,8 @@ def load_job_listings(site_emails_dir: str, extra_dir: str = None):
 def _render_jobs_table(jobs_df):
     """Render the job table used by Messages (filters live in the sidebar)."""
     table = data_checks.messages_table(jobs_df)
+    table = _sort_newest_first(table)
+    table["Date of Email"] = table["Date of Email"].map(_format_date_of_email)
     st.caption(f"{len(table)} job(s)")
     if table.empty:
         st.info(
@@ -98,6 +100,20 @@ def _selected_rows(event):
     return list(rows or [])
 
 
+def _parse_email_datetime(value):
+    """Parse a Date of Email value, keeping the email's stated timezone."""
+    if value is None or pd.isna(value):
+        return None
+    try:
+        return parsedate_to_datetime(str(value))
+    except (TypeError, ValueError):
+        try:
+            parsed = pd.to_datetime(value)
+        except (TypeError, ValueError):
+            return None
+        return None if pd.isna(parsed) else parsed.to_pydatetime()
+
+
 def _date_of_email(jobs_df):
     """Dates from the jobs' Date of Email column, keeping the stated timezone.
 
@@ -109,17 +125,48 @@ def _date_of_email(jobs_df):
         return pd.Series(dtype="object", index=index)
 
     def one(value):
-        if pd.isna(value):
-            return pd.NaT
-        try:
-            return parsedate_to_datetime(str(value)).date()
-        except (TypeError, ValueError):
-            try:
-                return pd.to_datetime(value).date()
-            except (TypeError, ValueError):
-                return pd.NaT
+        parsed = _parse_email_datetime(value)
+        return parsed.date() if parsed is not None else pd.NaT
 
     return jobs_df["date_of_email"].map(one)
+
+
+def _format_date_of_email(value):
+    """Render Date of Email as yyyy-MM-dd HH:mm:ss; keep unparseable text."""
+    parsed = _parse_email_datetime(value)
+    if parsed is not None:
+        return parsed.strftime("%Y-%m-%d %H:%M:%S")
+    if value is None or pd.isna(value):
+        return ""
+    return str(value)
+
+
+def _sort_newest_first(table):
+    """Sort the Messages table by Date of Email, newest first.
+
+    Rows whose date cannot be parsed are kept at the bottom. The sort key uses
+    the actual parsed timestamp, so emails from different timezones stay in
+    true chronological order.
+    """
+    if table is None or table.empty or "Date of Email" not in table.columns:
+        return table
+
+    def key(value):
+        parsed = _parse_email_datetime(value)
+        if parsed is None:
+            return float("-inf")
+        try:
+            return parsed.timestamp()
+        except (OverflowError, OSError, ValueError):
+            return float("-inf")
+
+    order = table["Date of Email"].map(key)
+    return (
+        table.assign(_newest_first_order=order)
+        .sort_values("_newest_first_order", ascending=False, kind="stable")
+        .drop(columns="_newest_first_order")
+        .reset_index(drop=True)
+    )
 
 
 def _latest_job_date_caption(jobs_df):

@@ -219,6 +219,16 @@ next/prev within bounds.
 
 ## Recent work / changelog
 
+- Development Messages now opens **newest first**: `_sort_newest_first()` sorts
+  rows by the parsed `Date of Email` timestamp descending (stable, with
+  unparseable dates at the bottom) before the values are formatted. Streamlit's
+  column-header sorting still works on top of this default order.
+- Development Messages **Date of Email** now displays as `yyyy-MM-dd HH:mm:ss`
+  (in each email's stated timezone). Extracted `_parse_email_datetime()` from
+  `_date_of_email()` so both the date-only filters/label and the new
+  `_format_date_of_email()` share the same tolerant parsing; unparseable date
+  text is kept as-is instead of being blanked. Formatting is applied in
+  `_render_jobs_table()`, so Production is untouched.
 - Added a **Latest job email date** caption at the top of the Development view.
   `_latest_job_date_caption()` uses `_date_of_email()` to find the most recent
   Date of Email across all loaded job emails (before Site/Search/date filtering)
