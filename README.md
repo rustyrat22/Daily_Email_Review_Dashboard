@@ -123,12 +123,14 @@ and its sub-folders, plus the optional structured export folder
 contributes one or more rows (subject-only alerts fall back to a best-effort
 row). Point `SITE_EMAILS_DIR` / `NEW_EMAIL_SOURCE_DIR` elsewhere if your files
 live in different folders. Columns are **Date of Email, Company, Job Title,
-Salary, URL, Subject of Email**. Records where **Company, Job Title, and
-Salary are all `Unknown` are hidden** from Messages; they are still listed in
-Tests/Failures with their Site. The Development sidebar filters are **Site**
-(multi-select of the site folders), **Search Jobs** (matches job title,
-company, or subject email), and **From** / **To** (a date range applied to the
-Messages table's **Date of Email** column, using each email's stated timezone).
+Salary, URL, Subject of Email**; **Date of Email** is displayed as
+`yyyy-MM-dd HH:mm:ss` in the email's stated timezone and the table starts
+sorted newest-first. Records where **Company, Job Title, and Salary are all
+`Unknown` are hidden** from Messages; they are still listed in Tests/Failures
+with their Site. The Development sidebar filters are **Site** (multi-select of
+the site folders), **Search Jobs** (matches job title, company, or subject
+email), and **From** / **To** (a date range applied to the Messages table's
+**Date of Email** column, using each email's stated timezone).
 A **Latest job email date** label above the filters shows the most recent
 **Date of Email** across all loaded job emails and how far it is from today's
 system date (today, before, or after). Use **Refresh jobs** after adding files.

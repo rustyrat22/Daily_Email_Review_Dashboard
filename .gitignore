@@ -13,3 +13,7 @@
 # Ignore all CSV files, except "label naming.csv"
 *.csv
 !label naming.csv
+
+# Ignore Python bytecode caches
+__pycache__/
+*.pyc
